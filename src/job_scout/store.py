@@ -7,6 +7,8 @@ import time
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from pydantic import ValidationError
+
 from job_scout.models import JobOffer, now_warsaw_iso
 from job_scout.normalize.relevance import remove_diacritics
 
@@ -141,7 +143,11 @@ class JobStore:
             row = cursor.fetchone()
             if row:
                 data = json.loads(row["data_json"])
-                return JobOffer.model_validate(data)
+                try:
+                    return JobOffer.model_validate(data)
+                except ValidationError:
+                    # Saved before salary bands were validated: keep the offer, drop the band.
+                    return JobOffer.model_validate({**data, "salary": None})
             return None
 
     def save_or_update_job(self, offer: JobOffer) -> JobOffer:

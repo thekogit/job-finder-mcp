@@ -4,6 +4,7 @@ from typing import Any, Literal, NamedTuple
 
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
+from job_scout.generation.salary import try_salary_range
 from job_scout.models import SalaryContract, SalaryGrossNet, SalaryPeriod, SalaryRange
 from job_scout.normalize.requirements import normalize_requirements
 from job_scout.normalize.salary import parse_single_salary_clause
@@ -53,12 +54,6 @@ def _clean_tree(html_content: str) -> HTMLParser:
         while (noise := tree.css_first(f"body {selector}")) is not None:
             noise.decompose()
     return tree
-
-
-def contract_types(value: Any) -> list[str]:
-    """JSON-LD employmentType as a clean list; boards send a string, a comma list or an array."""
-    items = value if isinstance(value, list) else str(value or "").split(",")
-    return [text for item in items if (text := str(item).strip())]
 
 
 def page_text(html_content: str) -> str:
@@ -133,9 +128,9 @@ def _jsonld_salary(base: Any) -> SalaryRange | None:
     currency = str(base.get("currency") or "PLN")
     unit = str(source.get("unitText") or base.get("unitText") or "MONTH").upper()
     period = next((p for p in SalaryPeriod if p.value.upper() in unit), SalaryPeriod.MONTH)
-    return SalaryRange(
-        min=low,
-        max=high,
+    return try_salary_range(
+        min=low or None,
+        max=high or None,
         currency=currency,
         period=period,
         gross_net=SalaryGrossNet.UNKNOWN,

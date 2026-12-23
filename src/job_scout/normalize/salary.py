@@ -1,5 +1,6 @@
 import re
 
+from job_scout.generation.salary import try_salary_range
 from job_scout.models import SalaryContract, SalaryGrossNet, SalaryPeriod, SalaryRange
 
 
@@ -134,7 +135,7 @@ def parse_single_salary_clause(raw_text: str) -> SalaryRange | None:
         else:
             return None
 
-    return SalaryRange(
+    return try_salary_range(
         min=min_val,
         max=max_val,
         currency=currency,
@@ -161,17 +162,16 @@ def salary_range(
     if "annu" in unit:
         unit = "year"
     currency = (currency or "PLN").upper()
-    return [
-        SalaryRange(
-            min=low or None,
-            max=high or None,
-            currency=currency,
-            period=next((p for p in SalaryPeriod if p.value in unit), SalaryPeriod.MONTH),
-            gross_net=gross_net,
-            contract=contract,
-            raw=raw or f"{low} - {high} {currency} / {period}",
-        )
-    ]
+    band = try_salary_range(
+        min=low or None,
+        max=high or None,
+        currency=currency,
+        period=next((p for p in SalaryPeriod if p.value in unit), SalaryPeriod.MONTH),
+        gross_net=gross_net,
+        contract=contract,
+        raw=raw or f"{low} - {high} {currency} / {period}",
+    )
+    return [band] if band else None
 
 
 _CURRENCY = r"(?:PLN|zł|EUR|€|USD|US\$|\$|GBP|£|CHF)"

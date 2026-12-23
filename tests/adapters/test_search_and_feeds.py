@@ -9,13 +9,15 @@ import job_scout.http
 from job_scout.adapters.companies import parse_board
 from job_scout.adapters.remote import parse_himalayas, parse_remoteok, parse_wwr
 from job_scout.adapters.solidjobs import parse_feed
-from job_scout.extract.ad import contract_types
+from job_scout.extract.ad import extract_salary
 from job_scout.http import HttpClient, RobotsDisallowed, robots_allows
 from job_scout.models import SearchQuery, SourceFetchStatus
+from job_scout.normalize.employment import normalize_employment_types
 from job_scout.normalize.location import open_to_poland
 from job_scout.normalize.relevance import matches, title_score
 from job_scout.normalize.salary import parse_salary, salary_from_text
 from job_scout.registry import registry
+from job_scout.store import JobStore
 
 FIXTURES = Path("tests/fixtures")
 
@@ -113,8 +115,9 @@ def test_remote_feeds_drop_other_regions_and_attribute():
 
 def test_solidjobs_feed():
     offers = parse_feed(_json("solidjobs/feed.json"))  # type: ignore[arg-type]
-    assert len(offers) == 10
-    assert offers[0].salary and offers[0].requirements and offers[0].contract_types
+    assert len(offers) == 30 and all(o.salary for o in offers)
+    assert offers[0].requirements and offers[0].contract_types
+    assert {o.salary[0].contract.value for o in offers if o.salary} >= {"b2b", "uop"}
 
 
 def test_single_net_amount_is_parsed():
@@ -123,9 +126,9 @@ def test_single_net_amount_is_parsed():
 
 
 def test_contract_types_are_a_clean_list():
-    assert contract_types(["CONTRACTOR", "FULL_TIME"]) == ["CONTRACTOR", "FULL_TIME"]
-    assert contract_types("kontrakt B2B, umowa o pracę") == ["kontrakt B2B", "umowa o pracę"]
-    assert contract_types(None) == []
+    assert normalize_employment_types(["CONTRACTOR", "FULL_TIME"]) == ["CONTRACTOR", "FULL_TIME"]
+    assert normalize_employment_types("kontrakt B2B, umowa o pracę") == ["kontrakt B2B", "umowa o pracę"]
+    assert normalize_employment_types(None) == []
 
 
 def test_robots_rules():
@@ -164,7 +167,7 @@ async def test_broken_connection_is_retried(web, monkeypatch):
 
 async def test_linkedin_is_disabled_by_robots(web):
     web.get("https://www.linkedin.com/robots.txt").respond(200, text="User-agent: *\nDisallow: /\n")
-    _, [report] = await registry.execute_search(SearchQuery(sources=["linkedin"]))
+    _, report = await registry.run_listing("linkedin", SearchQuery())
     assert report.status == SourceFetchStatus.DISABLED
     assert report.error and "robots.txt" in report.error
     assert "linkedin" not in [s.id for s in registry.list_sources() if s.enabled]
@@ -187,7 +190,7 @@ async def test_linkedin_is_disabled_by_robots(web):
 async def test_search_urls(web, source, expected):
     web.get(url__regex=r".*/robots\.txt$").respond(404)
     web.get(url__regex=r".*").respond(200, text="<html></html>")
-    await registry.execute_search(SearchQuery(sources=[source], keywords="ai automation"))
+    await registry.run_listing(source, SearchQuery(keywords="ai automation"))
     assert expected in [str(call.request.url) for call in web.calls]
 
 
@@ -203,6 +206,22 @@ async def test_likely_matches_are_fetched_first_and_the_rest_filtered(web, monke
         return httpx.Response(200, text=f"<h1>{title}</h1><p>Praca w Warszawie</p>")
 
     web.get(url__regex=r"https://www\.aplikuj\.pl/oferta/.*").mock(side_effect=detail)
-    offers, _ = await registry.execute_search(SearchQuery(sources=["aplikuj"], keywords="analyst"))
+    offers, _ = await registry.run_listing("aplikuj", SearchQuery(keywords="analyst"))
     assert fetched == ["/oferta/2/sql-analyst", "/oferta/1/driver"]
     assert [o.title for o in offers] == ["SQL Analyst"]
+
+
+def test_offers_saved_before_salary_validation_still_load(tmp_path):
+    [offer] = parse_feed({"jobs": [_json("solidjobs/feed.json")["jobs"][0]]})  # type: ignore[index]
+    store = JobStore(tmp_path / "jobs.db")
+    store.save_or_update_job(offer)
+    with store._get_connection() as conn:
+        conn.execute("UPDATE jobs SET data_json = json_set(data_json, '$.salary[0].min', 0)")
+    stored = store.get_job_by_canonical_link(offer.link)
+    assert stored is not None and stored.title == offer.title and stored.salary is None
+
+
+def test_zero_minimum_keeps_the_maximum():
+    page = '<script type="application/ld+json">{"@type": "JobPosting"}</script>'
+    [pay] = extract_salary(page, {"baseSalary": {"currency": "PLN", "minValue": 0, "maxValue": 35.5}}) or []
+    assert (pay.min, pay.max) == (None, 35.5)

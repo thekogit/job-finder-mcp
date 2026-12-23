@@ -29,7 +29,7 @@ def _assert_ad_text_only(offer: JobOffer) -> None:
     [(PracujAdapter(), 20000, 25000), (TheProtocolAdapter(), 12000, 15000)],
 )
 def test_pay_and_clean_text(adapter, low, high):
-    offer = _parse(adapter, "detail_pay")
+    offer = _parse(adapter, "pay")
     assert offer.salary
     assert [(s.min, s.max, s.contract, s.gross_net, s.period) for s in offer.salary] == [
         (low, high, "b2b", "net", "month")
@@ -50,7 +50,7 @@ def test_jsonld_pay_without_page_block():
 
 
 def test_nofluffjobs_one_salary_per_contract():
-    offer = _parse(NoFluffJobsAdapter(), "detail_pay")
+    offer = _parse(NoFluffJobsAdapter(), "pay")
     assert offer.salary
     assert [(s.min, s.max, s.contract, s.gross_net, s.period) for s in offer.salary] == [
         (19000, 27000, "b2b", "net", "month"),
@@ -68,7 +68,7 @@ def test_linkedin_keeps_only_the_ad():
 
 async def test_slow_details_keep_what_was_fetched(monkeypatch):
     adapter = PracujAdapter()
-    offer = _parse(adapter, "detail_pay")
+    offer = _parse(adapter, "pay")
 
     async def fetch(url: str) -> JobOffer:
         if url == "slow":

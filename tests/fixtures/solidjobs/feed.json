@@ -2,7 +2,7 @@
  "jobs": [
   {
    "title": "Scrum Master",
-   "company": "Verita HR",
+   "company": "Company 1",
    "salary": {
     "from": 25200.0,
     "to": 29400.0,
@@ -15,7 +15,6 @@
    ],
    "isRemote": false,
    "isHybrid": true,
-   "url": "https://solid.jobs/o/example0",
    "skills": [
     {
      "level": "Advanced",
@@ -28,25 +27,17 @@
     {
      "level": "Advanced",
      "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
     }
    ],
    "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "url": "https://solid.jobs/o/example0"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "DevOps Automation Engineer",
+   "company": "Company 2",
    "salary": {
-    "from": 25200.0,
-    "to": 29400.0,
+    "from": 27300.0,
+    "to": 30500.0,
     "currency": "PLN",
     "period": "Month",
     "employmentType": "B2B"
@@ -56,38 +47,29 @@
    ],
    "isRemote": false,
    "isHybrid": true,
-   "url": "https://solid.jobs/o/example1",
    "skills": [
     {
      "level": "Advanced",
-     "name": "Jira"
+     "name": "CI/CD"
     },
     {
      "level": "Advanced",
-     "name": "Komunikacja"
+     "name": "DevOps"
     },
     {
      "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
+     "name": "Ansible"
     }
    ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "validFrom": "2026-12-23T15:48:46.0458981+01:00",
+   "url": "https://solid.jobs/o/example1"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "Business Analyst",
+   "company": "Company 3",
    "salary": {
     "from": 25200.0,
-    "to": 29400.0,
+    "to": 27300.0,
     "currency": "PLN",
     "period": "Month",
     "employmentType": "B2B"
@@ -97,7 +79,6 @@
    ],
    "isRemote": false,
    "isHybrid": true,
-   "url": "https://solid.jobs/o/example2",
    "skills": [
     {
      "level": "Advanced",
@@ -109,26 +90,18 @@
     },
     {
      "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
+     "name": "Analiza biznesowa"
     }
    ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "validFrom": "2026-12-23T15:28:06.0444961+01:00",
+   "url": "https://solid.jobs/o/example2"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "IT Project Manager",
+   "company": "Company 4",
    "salary": {
-    "from": 25200.0,
-    "to": 29400.0,
+    "from": 20200.0,
+    "to": 23500.0,
     "currency": "PLN",
     "period": "Month",
     "employmentType": "B2B"
@@ -138,79 +111,61 @@
    ],
    "isRemote": false,
    "isHybrid": true,
-   "url": "https://solid.jobs/o/example3",
    "skills": [
     {
      "level": "Advanced",
+     "name": "AgilePM"
+    },
+    {
+     "level": "Advanced",
+     "name": "Systems development life cycle"
+    },
+    {
+     "level": "Advanced",
      "name": "Jira"
-    },
-    {
-     "level": "Advanced",
-     "name": "Komunikacja"
-    },
-    {
-     "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
     }
    ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "validFrom": "2026-12-23T10:38:09.8732231+01:00",
+   "url": "https://solid.jobs/o/example3"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "Specjalista/ka Rekrutacji IT",
+   "company": "Company 5",
    "salary": {
-    "from": 25200.0,
-    "to": 29400.0,
+    "from": 6000.0,
+    "to": 8000.0,
     "currency": "PLN",
     "period": "Month",
     "employmentType": "B2B"
    },
    "locations": [
-    "Kraków"
+    "Warszawa"
    ],
    "isRemote": false,
-   "isHybrid": true,
-   "url": "https://solid.jobs/o/example4",
+   "isHybrid": false,
    "skills": [
     {
-     "level": "Advanced",
-     "name": "Jira"
+     "level": "Expert",
+     "name": "Direct Search"
     },
     {
-     "level": "Advanced",
-     "name": "Komunikacja"
+     "level": "Expert",
+     "name": "LinkedIn"
     },
     {
-     "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
+     "level": "Expert",
+     "name": "Odpowiedzialność"
     }
    ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "validFrom": "2026-12-23T08:55:34.1957702+01:00",
+   "url": "https://solid.jobs/o/example4"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "Training & Adoption Lead",
+   "company": "Company 6",
    "salary": {
-    "from": 25200.0,
-    "to": 29400.0,
+    "from": 21000.0,
+    "to": 24400.0,
     "currency": "PLN",
     "period": "Month",
     "employmentType": "B2B"
@@ -220,161 +175,112 @@
    ],
    "isRemote": false,
    "isHybrid": true,
-   "url": "https://solid.jobs/o/example5",
    "skills": [
     {
      "level": "Advanced",
-     "name": "Jira"
+     "name": "Management"
     },
     {
      "level": "Advanced",
-     "name": "Komunikacja"
+     "name": "Organizacja pracy"
     },
     {
      "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
+     "name": "Zarządzanie projektem"
     }
    ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "validFrom": "2026-12-22T17:41:48.4185635+01:00",
+   "url": "https://solid.jobs/o/example5"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "Java Developer",
+   "company": "Company 7",
    "salary": {
-    "from": 25200.0,
-    "to": 29400.0,
+    "from": 23500.0,
+    "to": 26000.0,
     "currency": "PLN",
     "period": "Month",
     "employmentType": "B2B"
    },
    "locations": [
-    "Kraków"
+    "Warszawa"
    ],
    "isRemote": false,
    "isHybrid": true,
-   "url": "https://solid.jobs/o/example6",
    "skills": [
     {
      "level": "Advanced",
-     "name": "Jira"
+     "name": "Java"
     },
     {
      "level": "Advanced",
-     "name": "Komunikacja"
+     "name": "Spring"
     },
     {
      "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
+     "name": "Architektura heksagonalna"
     }
    ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "validFrom": "2026-12-22T17:41:31.1588282+01:00",
+   "url": "https://solid.jobs/o/example6"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "Asystent ds. Sprzedaży i Rozwoju Klienta",
+   "company": "Company 8",
    "salary": {
-    "from": 25200.0,
-    "to": 29400.0,
+    "from": 5200.0,
+    "to": 5500.0,
     "currency": "PLN",
     "period": "Month",
-    "employmentType": "B2B"
+    "employmentType": "UoD"
    },
    "locations": [
-    "Kraków"
+    "Warszawa"
    ],
    "isRemote": false,
-   "isHybrid": true,
-   "url": "https://solid.jobs/o/example7",
+   "isHybrid": false,
    "skills": [
     {
-     "level": "Advanced",
-     "name": "Jira"
+     "level": "Expert",
+     "name": "Customer support"
     },
     {
-     "level": "Advanced",
-     "name": "Komunikacja"
+     "level": "Basic",
+     "name": "Negocjacje"
     },
     {
-     "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
+     "level": "NiceToHave",
+     "name": "Sprzedaż"
     }
    ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "validFrom": "2026-12-22T11:43:46.2419092+01:00",
+   "url": "https://solid.jobs/o/example7"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "PLM Consultant with Windchill",
+   "company": "Company 9",
    "salary": {
-    "from": 25200.0,
+    "from": 26000.0,
     "to": 29400.0,
     "currency": "PLN",
     "period": "Month",
     "employmentType": "B2B"
    },
    "locations": [
-    "Kraków"
+    "Warszawa"
    ],
    "isRemote": false,
-   "isHybrid": true,
-   "url": "https://solid.jobs/o/example8",
-   "skills": [
-    {
-     "level": "Advanced",
-     "name": "Jira"
-    },
-    {
-     "level": "Advanced",
-     "name": "Komunikacja"
-    },
-    {
-     "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
-    }
-   ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "isHybrid": false,
+   "skills": [],
+   "validFrom": "2026-12-22T11:43:44.006765+01:00",
+   "url": "https://solid.jobs/o/example8"
   },
   {
-   "title": "Scrum Master",
-   "company": "Verita HR",
+   "title": "Software Engineer C++ (Embedded/ Android)",
+   "company": "Company 10",
    "salary": {
-    "from": 25200.0,
-    "to": 29400.0,
+    "from": 21000.0,
+    "to": 25200.0,
     "currency": "PLN",
     "period": "Month",
     "employmentType": "B2B"
@@ -383,32 +289,635 @@
     "Kraków"
    ],
    "isRemote": false,
-   "isHybrid": true,
-   "url": "https://solid.jobs/o/example9",
+   "isHybrid": false,
    "skills": [
     {
      "level": "Advanced",
-     "name": "Jira"
+     "name": "C++"
     },
     {
-     "level": "Advanced",
-     "name": "Komunikacja"
+     "level": "Basic",
+     "name": "Embedded Linux"
     },
     {
-     "level": "Advanced",
-     "name": "Agile"
-    },
-    {
-     "level": "Advanced",
-     "name": "Confluence"
-    },
-    {
-     "level": "Advanced",
-     "name": "Scrum"
+     "level": "Basic",
+     "name": "Android"
     }
    ],
-   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
-   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+   "validFrom": "2026-12-22T11:43:41.5112461+01:00",
+   "url": "https://solid.jobs/o/example9"
+  },
+  {
+   "title": "CRM Business Analyst",
+   "company": "Company 11",
+   "salary": {
+    "from": 18500.0,
+    "to": 21800.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Warszawa"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "CRM"
+    },
+    {
+     "level": "Advanced",
+     "name": "UAT"
+    }
+   ],
+   "validFrom": "2026-12-22T08:51:08.3982327+01:00",
+   "url": "https://solid.jobs/o/example10"
+  },
+  {
+   "title": "Senior Power BI & AI Automation Engineer",
+   "company": "Company 12",
+   "salary": {
+    "from": 23000.0,
+    "to": 26000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Warszawa"
+   ],
+   "isRemote": true,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "MS Power BI"
+    },
+    {
+     "level": "Advanced",
+     "name": "DAX"
+    },
+    {
+     "level": "Advanced",
+     "name": "MS Power Query"
+    }
+   ],
+   "validFrom": "2026-12-22T08:51:05.7658393+01:00",
+   "url": "https://solid.jobs/o/example11"
+  },
+  {
+   "title": "(Senior) Java Developer - Security",
+   "company": "Company 13",
+   "salary": {
+    "from": 23500.0,
+    "to": 30200.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Warszawa"
+   ],
+   "isRemote": true,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Java"
+    },
+    {
+     "level": "Advanced",
+     "name": "Spring"
+    },
+    {
+     "level": "Basic",
+     "name": "Security"
+    }
+   ],
+   "validFrom": "2026-12-22T08:50:58.7506196+01:00",
+   "url": "https://solid.jobs/o/example12"
+  },
+  {
+   "title": "Accounting Team Leader",
+   "company": "Company 14",
+   "salary": {
+    "from": 14500.0,
+    "to": 16000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Katowice"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Prowadzenie ksiąg rachunkowych"
+    },
+    {
+     "level": "Expert",
+     "name": "Zarządzanie zespołem"
+    },
+    {
+     "level": "Expert",
+     "name": "Przygotowywanie sprawozdań finansowych"
+    }
+   ],
+   "validFrom": "2026-12-21T17:04:10.0623921+01:00",
+   "url": "https://solid.jobs/o/example13"
+  },
+  {
+   "title": "App Growth Team Lead",
+   "company": "Company 15",
+   "salary": {
+    "from": 19000.0,
+    "to": 25000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Warszawa"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Paid campaigns"
+    },
+    {
+     "level": "Expert",
+     "name": "Zarządzanie budżetem marketingowym"
+    },
+    {
+     "level": "Expert",
+     "name": "Zarządzanie zespołem"
+    }
+   ],
+   "validFrom": "2026-12-21T17:04:07.9225224+01:00",
+   "url": "https://solid.jobs/o/example14"
+  },
+  {
+   "title": "Chief AI Marketing & Digital Sales Officer",
+   "company": "Company 16",
+   "salary": {
+    "from": 25000.0,
+    "to": 30000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Warszawa"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Sprzedaż online"
+    },
+    {
+     "level": "Expert",
+     "name": "Paid campaigns"
+    },
+    {
+     "level": "Expert",
+     "name": "AI Agents"
+    }
+   ],
+   "validFrom": "2026-12-21T17:04:05.7524167+01:00",
+   "url": "https://solid.jobs/o/example15"
+  },
+  {
+   "title": "Inżynier ds. Nowych Uruchomień",
+   "company": "Company 17",
+   "salary": {
+    "from": 10000.0,
+    "to": 13000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Oborniki Śląskie"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "APQP"
+    },
+    {
+     "level": "Expert",
+     "name": "PPAP"
+    },
+    {
+     "level": "Expert",
+     "name": "Zarządzanie projektem"
+    }
+   ],
+   "validFrom": "2026-12-21T17:04:02.7532789+01:00",
+   "url": "https://solid.jobs/o/example16"
+  },
+  {
+   "title": "Industrial Controller with French",
+   "company": "Company 18",
+   "salary": {
+    "from": 10800.0,
+    "to": 13500.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Pont de Roide"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Controlling"
+    },
+    {
+     "level": "Expert",
+     "name": "Budżetowanie"
+    },
+    {
+     "level": "Advanced",
+     "name": "Rachunkowość"
+    }
+   ],
+   "validFrom": "2026-12-21T16:49:20.3402272+01:00",
+   "url": "https://solid.jobs/o/example17"
+  },
+  {
+   "title": "Młodszy Aparatowy / Młodsza Aparatowa w Laboratorium Syntez",
+   "company": "Company 19",
+   "salary": {
+    "from": 6100.0,
+    "to": 6300.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Bydgoszcz"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Znajomość substancji chemicznych i zagrożeń"
+    },
+    {
+     "level": "Advanced",
+     "name": "Sprawność manualna"
+    },
+    {
+     "level": "Advanced",
+     "name": "Chemia"
+    }
+   ],
+   "validFrom": "2026-12-21T16:45:20.4642576+01:00",
+   "url": "https://solid.jobs/o/example18"
+  },
+  {
+   "title": "Kurier Zakupowy",
+   "company": "Company 20",
+   "salary": {
+    "from": 6500.0,
+    "to": 6500.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Wilcza Góra"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Prawo jazdy kat. B"
+    }
+   ],
+   "validFrom": "2026-12-21T16:45:05.9011933+01:00",
+   "url": "https://solid.jobs/o/example19"
+  },
+  {
+   "title": "Kurier Paczkowy - Kierowca kat. B",
+   "company": "Company 21",
+   "salary": {
+    "from": 9000.0,
+    "to": 11000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Warszawa"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Prawo jazdy kat. B"
+    }
+   ],
+   "validFrom": "2026-12-21T16:45:02.9049968+01:00",
+   "url": "https://solid.jobs/o/example20"
+  },
+  {
+   "title": "Kurier/Dostawca Zakupów - Kierowca kat. B",
+   "company": "Company 22",
+   "salary": {
+    "from": 5500.0,
+    "to": 5500.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UZ"
+   },
+   "locations": [
+    "Szczecin"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Prawo jazdy kat. B"
+    },
+    {
+     "level": "Advanced",
+     "name": "Prowadzenie pojazdów"
+    },
+    {
+     "level": "Basic",
+     "name": "Raportowanie"
+    }
+   ],
+   "validFrom": "2026-12-21T16:45:01.5062691+01:00",
+   "url": "https://solid.jobs/o/example21"
+  },
+  {
+   "title": "Manager BHP",
+   "company": "Company 23",
+   "salary": {
+    "from": 18000.0,
+    "to": 22000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Wrocław"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "BHP w inżynierii"
+    },
+    {
+     "level": "Expert",
+     "name": "Zarządzanie zespołem"
+    },
+    {
+     "level": "Advanced",
+     "name": "System zarządzania BHP"
+    }
+   ],
+   "validFrom": "2026-12-21T16:44:16.2169261+01:00",
+   "url": "https://solid.jobs/o/example22"
+  },
+  {
+   "title": "Kierownik Zmiany / Obszaru Produkcyjnego (K/M)",
+   "company": "Company 24",
+   "salary": {
+    "from": 11000.0,
+    "to": 15000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Ujeździec Mały"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Zarządzanie produkcją"
+    },
+    {
+     "level": "Expert",
+     "name": "Zarządzanie zespołem"
+    },
+    {
+     "level": "Expert",
+     "name": "Zasady Lean Manufacturing"
+    }
+   ],
+   "validFrom": "2026-12-21T16:44:14.9265426+01:00",
+   "url": "https://solid.jobs/o/example23"
+  },
+  {
+   "title": "Kierownik Magazynu",
+   "company": "Company 25",
+   "salary": {
+    "from": 16000.0,
+    "to": 20000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Poznań"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Zarządzanie magazynem"
+    },
+    {
+     "level": "Expert",
+     "name": "Zarządzanie zespołem logistycznym"
+    },
+    {
+     "level": "Expert",
+     "name": "Optymalizacja procesów logistycznych"
+    }
+   ],
+   "validFrom": "2026-12-21T16:44:13.6676901+01:00",
+   "url": "https://solid.jobs/o/example24"
+  },
+  {
+   "title": "Kierownik / Kierowniczka Oddziału",
+   "company": "Company 26",
+   "salary": {
+    "from": 17000.0,
+    "to": 20000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Szczecin"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Zarządzanie zespołem"
+    },
+    {
+     "level": "Expert",
+     "name": "Sprzedaż B2B"
+    },
+    {
+     "level": "Expert",
+     "name": "Zarządzanie Sprzedażą"
+    }
+   ],
+   "validFrom": "2026-12-21T16:44:12.502966+01:00",
+   "url": "https://solid.jobs/o/example25"
+  },
+  {
+   "title": "Kurier - Kierowca kat. B",
+   "company": "Company 27",
+   "salary": {
+    "from": 5700.0,
+    "to": 5700.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UZ"
+   },
+   "locations": [
+    "Tyniec Mały"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Prawo jazdy kat. B"
+    }
+   ],
+   "validFrom": "2026-12-21T16:43:08.730025+01:00",
+   "url": "https://solid.jobs/o/example26"
+  },
+  {
+   "title": "Dyrektor ds. Bezpieczeństwa",
+   "company": "Company 28",
+   "salary": {
+    "from": 18000.0,
+    "to": 25000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Tczew"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "Security"
+    },
+    {
+     "level": "Expert",
+     "name": "Bezpieczeństwo fizyczne"
+    },
+    {
+     "level": "Expert",
+     "name": "Bezpieczeństwo informacji"
+    }
+   ],
+   "validFrom": "2026-12-21T16:43:06.4256242+01:00",
+   "url": "https://solid.jobs/o/example27"
+  },
+  {
+   "title": "Digital Transformation Engineer",
+   "company": "Company 29",
+   "salary": {
+    "from": 10000.0,
+    "to": 16000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "UoP"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": false,
+   "skills": [
+    {
+     "level": "Expert",
+     "name": "AI tools in dewelopment"
+    },
+    {
+     "level": "Expert",
+     "name": "integracje systemów"
+    },
+    {
+     "level": "Expert",
+     "name": "Linux"
+    }
+   ],
+   "validFrom": "2026-12-21T16:14:08.5543496+01:00",
+   "url": "https://solid.jobs/o/example28"
+  },
+  {
+   "title": "Java/ Fullstack Developer",
+   "company": "Company 30",
+   "salary": {
+    "from": 22700.0,
+    "to": 26000.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Warszawa"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "skills": [
+    {
+     "level": "Basic",
+     "name": "Java"
+    },
+    {
+     "level": "Basic",
+     "name": "Microservices"
+    },
+    {
+     "level": "Basic",
+     "name": "Oracle SQL"
+    }
+   ],
+   "validFrom": "2026-12-21T16:14:04.3225892+01:00",
+   "url": "https://solid.jobs/o/example29"
   }
  ]
 }

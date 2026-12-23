@@ -5,11 +5,12 @@ from urllib.parse import urljoin
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from job_scout.adapters.base import BaseAdapter
-from job_scout.extract.ad import ad_content, contract_types, extract_salary, page_text
+from job_scout.extract.ad import ad_content, extract_salary, page_text
 from job_scout.extract.jsonld import extract_job_posting_jsonld
 from job_scout.http import get_http_client
 from job_scout.models import JobOffer, SearchQuery, now_warsaw_iso
 from job_scout.normalize.dates import parse_date
+from job_scout.normalize.employment import normalize_employment_types
 from job_scout.normalize.work_mode import normalize_work_mode
 from job_scout.store import canonicalize_url, compute_job_id
 
@@ -82,7 +83,7 @@ class AplikujAdapter(BaseAdapter):
             salary=salary,
             work_mode=work_modes,
             raw_work_mode=raw_wm,
-            contract_types=contract_types(emp_type),
+            contract_types=normalize_employment_types(emp_type),
             posted_at=posted_at,
             valid_until=valid_until,
             date_confidence=date_conf,
