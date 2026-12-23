@@ -1,0 +1,28 @@
+{
+ "offers": [
+  {
+   "careers_url": "https://11bitstudios.recruitee.com/o/senior-gameplay-designer-12-months-contract-frostpunk-1886",
+   "title": "Senior Gameplay Designer – 12 months contract (Frostpunk 1886)",
+   "published_at": "2026-12-17 11:48:52 UTC",
+   "remote": false,
+   "hybrid": true,
+   "on_site": false,
+   "employment_type_code": "fulltime_fixed_term",
+   "salary": {
+    "max": null,
+    "min": null,
+    "period": null,
+    "currency": null
+   },
+   "location": "Warszawa, Mazowieckie, Poland",
+   "locations": [
+    {
+     "city": "Warszawa",
+     "country": "Poland"
+    }
+   ],
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>",
+   "requirements": ""
+  }
+ ]
+}

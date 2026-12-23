@@ -88,16 +88,16 @@ def parse_single_salary_clause(raw_text: str) -> SalaryRange | None:
     # do 12 000
     # 120 - 150
     range_match = re.search(
-        r"([\d\s\xa0\u202f]+(?:[.,]\d+)?\s*[kK]?)\s*-\s*([\d\s\xa0\u202f]+(?:[.,]\d+)?\s*[kK]?)",
+        r"(\d[\d\s\xa0\u202f]*(?:[.,]\d+)?\s*[kK]?)\s*-\s*(\d[\d\s\xa0\u202f]*(?:[.,]\d+)?\s*[kK]?)",
         normalized,
     )
     od_match = re.search(
-        r"(?:od|from|\>)\s*([\d\s\xa0\u202f]+(?:[.,]\d+)?\s*[kK]?)",
+        r"(?:\bod\b|\bfrom\b|>)\s*(\d[\d\s\xa0\u202f]*(?:[.,]\d+)?\s*[kK]?)",
         normalized,
         re.IGNORECASE,
     )
     do_match = re.search(
-        r"(?:do|to|\<|up to)\s*([\d\s\xa0\u202f]+(?:[.,]\d+)?\s*[kK]?)",
+        r"(?:\bdo\b|\bto\b|<|up to)\s*(\d[\d\s\xa0\u202f]*(?:[.,]\d+)?\s*[kK]?)",
         normalized,
         re.IGNORECASE,
     )
@@ -123,7 +123,7 @@ def parse_single_salary_clause(raw_text: str) -> SalaryRange | None:
             return None
     else:
         # Single number
-        single_match = re.search(r"([\d\s\xa0\u202f]{2,}(?:[.,]\d+)?\s*[kK]?)", normalized)
+        single_match = re.search(r"(\d[\d\s\xa0\u202f]+(?:[.,]\d+)?\s*[kK]?)", normalized)
         if single_match:
             try:
                 val = _clean_number(single_match.group(1))
@@ -143,6 +143,98 @@ def parse_single_salary_clause(raw_text: str) -> SalaryRange | None:
         contract=contract,
         raw=text,
     )
+
+
+def salary_range(
+    low: float | None,
+    high: float | None,
+    currency: str | None,
+    period: str,
+    raw: str = "",
+    gross_net: SalaryGrossNet = SalaryGrossNet.UNKNOWN,
+    contract: SalaryContract = SalaryContract.UNKNOWN,
+) -> list[SalaryRange] | None:
+    """One range from a feed's structured fields; None when it carries no amount."""
+    if not low and not high:
+        return None
+    unit = period.lower()
+    if "annu" in unit:
+        unit = "year"
+    currency = (currency or "PLN").upper()
+    return [
+        SalaryRange(
+            min=low or None,
+            max=high or None,
+            currency=currency,
+            period=next((p for p in SalaryPeriod if p.value in unit), SalaryPeriod.MONTH),
+            gross_net=gross_net,
+            contract=contract,
+            raw=raw or f"{low} - {high} {currency} / {period}",
+        )
+    ]
+
+
+_CURRENCY = r"(?:PLN|zł|EUR|€|USD|US\$|\$|GBP|£|CHF)"
+# [^\S\n] is any space, including non-breaking ones, but not a line break.
+_AMOUNT = r"\d{1,3}(?:(?:[^\S\n]|[,.])\d{3})+|\d+(?:[.,]\d+)?\s?[kK]?"
+_TEXT_RANGE = re.compile(
+    rf"({_CURRENCY})?\s?(?<![\d.,])({_AMOUNT})\s?({_CURRENCY})?\s?(?:-|–|—|to\b|and\b|do\b)\s?"
+    rf"({_CURRENCY})?\s?({_AMOUNT})(?![\d.,]*\s?(?:[mMbB]\b|million|billion|mln|mld))\s?({_CURRENCY})?",
+)
+_CURRENCY_CODES = {"zł": "PLN", "€": "EUR", "$": "USD", "US$": "USD", "£": "GBP"}
+
+
+# A money range in ad text is pay only when the words around it say so.
+_PAY_WORDS = re.compile(
+    r"salary|compensation|\bpay\b|wage|remuneration|\brate\b|\bote\b|\bbase\b|gross|brutto|netto|\bb2b\b"
+    r"|\buop\b|per (hour|month|year|annum)|monthly|hourly|/\s?(h\b|month|year|mies|godz)|wynagrodz|widełk"
+    r"|stawk|zarob"
+)
+_NOT_PAY_WORDS = re.compile(r"\bdeals?\b|\bacv\b|\barr\b|revenue|funding|raised|valuation|quota|budget")
+
+
+def salary_from_text(text: str) -> list[SalaryRange] | None:
+    """Ranges with a stated currency inside running ad text, as feeds without pay fields give them."""
+    found: dict[tuple[object, ...], SalaryRange] = {}
+    for match in _TEXT_RANGE.finditer(text):
+        symbol = next((match[i] for i in (1, 3, 4, 6) if match[i]), None)
+        if not symbol:
+            continue
+        try:
+            low, high = _clean_number(match[2]), _clean_number(match[5])
+        except ValueError:
+            continue
+        if not 10 <= low <= high:
+            continue
+        around = text[max(0, match.start() - 120) : match.end() + 60].lower()
+        close = text[max(0, match.start() - 40) : match.end() + 25].lower()
+        if not _PAY_WORDS.search(around) or _NOT_PAY_WORDS.search(close):
+            continue
+        if re.search(r"per (year|annum)|a year|annual|yearly|p\.a\.|/\s?(year|yr)|rocznie", around):
+            period = "year"
+        elif re.search(r"per hour|hourly|an hour|/\s?(h\b|hr|hour|godz)|godzin", around):
+            period = "hour"
+        elif re.search(r"per day|daily|/\s?day|dziennie", around):
+            period = "day"
+        elif re.search(r"per month|monthly|a month|/\s?(month|mo\b|mies)|miesi", around):
+            period = "month"
+        else:
+            period = "year" if low >= 60000 else "hour" if high <= 500 else "month"
+        gross_net = SalaryGrossNet.UNKNOWN
+        if re.search(r"gross|brutto", around):
+            gross_net = SalaryGrossNet.GROSS
+        elif re.search(r"\bnet\b|netto|\+ ?vat", around):
+            gross_net = SalaryGrossNet.NET
+        contract = SalaryContract.UNKNOWN
+        if "b2b" in around:
+            contract = SalaryContract.B2B
+        elif re.search(r"\buop\b|employment contract|umow\w+ o prac", around):
+            contract = SalaryContract.UOP
+        code = _CURRENCY_CODES.get(symbol, symbol)
+        item = salary_range(low, high, code, period, match[0].strip(), gross_net, contract)
+        if item:
+            found.setdefault((low, high, code, period, contract), item[0])
+    return list(found.values())[:4] or None
 
 
 def parse_salary(raw_text: str | None) -> list[SalaryRange] | None:

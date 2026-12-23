@@ -1,0 +1,414 @@
+{
+ "jobs": [
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example0",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example1",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example2",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example3",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example4",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example5",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example6",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example7",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example8",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "title": "Scrum Master",
+   "company": "Verita HR",
+   "salary": {
+    "from": 25200.0,
+    "to": 29400.0,
+    "currency": "PLN",
+    "period": "Month",
+    "employmentType": "B2B"
+   },
+   "locations": [
+    "Kraków"
+   ],
+   "isRemote": false,
+   "isHybrid": true,
+   "url": "https://solid.jobs/o/example9",
+   "skills": [
+    {
+     "level": "Advanced",
+     "name": "Jira"
+    },
+    {
+     "level": "Advanced",
+     "name": "Komunikacja"
+    },
+    {
+     "level": "Advanced",
+     "name": "Agile"
+    },
+    {
+     "level": "Advanced",
+     "name": "Confluence"
+    },
+    {
+     "level": "Advanced",
+     "name": "Scrum"
+    }
+   ],
+   "validFrom": "2026-12-23T15:48:52.9897201+01:00",
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  }
+ ]
+}

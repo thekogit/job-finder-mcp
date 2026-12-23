@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 from job_scout.adapters.aplikuj import AplikujAdapter
 from job_scout.adapters.base import BaseAdapter
 from job_scout.adapters.bulldogjob import BulldogJobAdapter
+from job_scout.adapters.companies import CompaniesAdapter
 from job_scout.adapters.glassdoor import GlassdoorAdapter
 from job_scout.adapters.indeed import IndeedAdapter
 from job_scout.adapters.justjoin import JustJoinAdapter
@@ -13,10 +14,11 @@ from job_scout.adapters.nofluffjobs import NoFluffJobsAdapter
 from job_scout.adapters.olx import OlxAdapter
 from job_scout.adapters.pracapl import PracaPlAdapter
 from job_scout.adapters.pracuj import PracujAdapter
+from job_scout.adapters.remote import RemoteAdapter
 from job_scout.adapters.rocketjobs import RocketJobsAdapter
 from job_scout.adapters.solidjobs import SolidJobsAdapter
 from job_scout.adapters.theprotocol import TheProtocolAdapter
-from job_scout.http import get_http_client
+from job_scout.http import RobotsDisallowed, get_http_client
 from job_scout.models import (
     JobOffer,
     SearchQuery,
@@ -26,6 +28,7 @@ from job_scout.models import (
     ValidityResult,
     now_warsaw_iso,
 )
+from job_scout.normalize.relevance import matches
 
 logger = logging.getLogger("job_scout.registry")
 
@@ -88,7 +91,7 @@ class AdapterRegistry:
                     id=s_id,
                     tier=adapter.tier,
                     enabled=is_enabled,
-                    robots_ok=True,
+                    robots_ok=adapter.robots_ok,
                     last_success_at=self._last_success.get(s_id),
                     last_error=self._last_error.get(s_id),
                 )
@@ -100,15 +103,38 @@ class AdapterRegistry:
     ) -> tuple[list[JobOffer], SourceReport]:
         try:
             offers = await asyncio.wait_for(adapter.search(query), timeout=45.0)
+            if query.keywords and not adapter.keyword_search:
+                offers = [
+                    o
+                    for o in offers
+                    if matches(
+                        query.keywords,
+                        o.title,
+                        "\n".join([o.description, *o.requirements, *o.nice_to_have]),
+                    )
+                ]
             now_iso = now_warsaw_iso()
             self._last_success[adapter.id] = now_iso
+            partial = adapter.partial_error
             return (
                 offers,
                 SourceReport(
                     id=adapter.id,
-                    status=SourceFetchStatus.OK,
+                    status=SourceFetchStatus.PARTIAL if partial else SourceFetchStatus.OK,
                     count=len(offers),
-                    error=None,
+                    error=partial,
+                ),
+            )
+        except RobotsDisallowed as e:
+            err_msg = f"Disabled: {e}"
+            self._last_error[adapter.id] = err_msg
+            return (
+                [],
+                SourceReport(
+                    id=adapter.id,
+                    status=SourceFetchStatus.DISABLED,
+                    count=0,
+                    error=err_msg,
                 ),
             )
         except TimeoutError:
@@ -206,6 +232,15 @@ class AdapterRegistry:
                             checked_at=now_iso,
                         )
                     )
+                except RobotsDisallowed as e:
+                    results.append(
+                        ValidityResult(
+                            url=url,
+                            is_valid=True,
+                            reason=f"Not checked: {e}",
+                            checked_at=now_iso,
+                        )
+                    )
                 except Exception as e:
                     results.append(
                         ValidityResult(
@@ -232,6 +267,8 @@ for inst in [
     PracaPlAdapter(),
     SolidJobsAdapter(),
     AplikujAdapter(),
+    CompaniesAdapter(),
+    RemoteAdapter(),
     GlassdoorAdapter(),
     IndeedAdapter(),
 ]:

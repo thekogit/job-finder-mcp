@@ -16,13 +16,17 @@ Built per specification **JS-MCP-001 Rev: A**.
 | `nofluffjobs` | NoFluffJobs.com | 1 | Enabled | Always publishes structured salary |
 | `bulldogjob` | BulldogJob.pl | 1 | Enabled | IT job board, clean schema parsing |
 | `theprotocol` | TheProtocol.it | 1 | Enabled | IT platform (Grupa Pracuj), dual HTTP/1.1 transport |
-| `linkedin` | LinkedIn Jobs | 2 | Enabled | Public guest job search endpoint |
+| `linkedin` | LinkedIn Jobs | 2 | Disabled | Its robots.txt disallows the guest search and job pages |
 | `olx` | OLX.pl Praca | 2 | Enabled | Blue-collar and general jobs in Warsaw |
 | `pracapl` | Praca.pl | 2 | Enabled | General job board |
-| `solidjobs` | Solid.jobs | 2 | Enabled | High-precision tech jobs with transparent salaries |
+| `solidjobs` | Solid.jobs | 2 | Enabled | Public offer feed (newest 500), salary on every offer |
 | `aplikuj` | Aplikuj.pl | 2 | Enabled | General Polish job board |
+| `companies` | Employer career feeds | 1 | Enabled | Greenhouse, Lever, Ashby, Recruitee, Workable boards listed in `src/job_scout/companies.json` |
+| `remote` | Remote OK, We Work Remotely, Himalayas | 2 | Enabled | Remote jobs open to Poland or the EU; each offer links back and names its board |
 | `glassdoor` | Glassdoor | 3 | Disabled | Heavy Cloudflare challenge (clean fallback) |
 | `indeed` | Indeed PL | 3 | Disabled | Cloudflare challenge (clean fallback) |
+
+Every request is checked against the host's robots.txt. Boards without keyword search (`aplikuj`, `bulldogjob`, `solidjobs`, `companies`, `remote`) are filtered after fetching: every keyword word must occur in the title, requirements or description. Internships, traineeships and graduate schemes carry `student_programme: true`.
 
 ---
 
@@ -103,7 +107,7 @@ In `~/.gemini/config/mcp_config.json`:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\Users\\szpon\\CodeProjects\\side\\job-finder-mcp",
+        "C:\\path\\to\\job-finder-mcp",
         "run",
         "job-scout"
       ],

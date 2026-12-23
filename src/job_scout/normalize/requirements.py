@@ -8,6 +8,7 @@ from job_scout.normalize.text import html_to_plain_text
 REQ_HEADINGS = [
     r"nasze\s+wymagania",
     r"wymagania",
+    r"wymagane\s+umiejętności",
     r"opis\s+wymagan",
     r"opis\s+wymagań",
     r"obowiazkowe",
@@ -128,6 +129,7 @@ def extract_requirements_from_text(
                 r"benefity",
                 r"korzysci",
                 r"o\s+firmie",
+                r"lokalizacja\s+biura",
                 r"o\s+nas",
                 r"zakres\s+obowiazkow",
                 r"obowiazki",

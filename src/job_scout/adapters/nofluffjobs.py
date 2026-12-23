@@ -4,21 +4,15 @@ from urllib.parse import urljoin
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from job_scout.adapters.base import BaseAdapter
+from job_scout.extract.ad import ad_content, contract_types, extract_salary, page_text
 from job_scout.extract.jsonld import extract_job_posting_jsonld
 from job_scout.http import get_http_client
 from job_scout.models import (
     JobOffer,
-    SalaryContract,
-    SalaryGrossNet,
-    SalaryPeriod,
-    SalaryRange,
     SearchQuery,
     now_warsaw_iso,
 )
 from job_scout.normalize.dates import parse_date
-from job_scout.normalize.location import is_warsaw_location
-from job_scout.normalize.requirements import normalize_requirements
-from job_scout.normalize.text import html_to_plain_text, truncate_description
 from job_scout.normalize.work_mode import normalize_work_mode
 from job_scout.store import canonicalize_url, compute_job_id
 
@@ -69,54 +63,13 @@ class NoFluffJobsAdapter(BaseAdapter):
                 if isinstance(addr, dict):
                     location = addr.get("addressLocality") or "Warszawa"
 
-        raw_desc = jp.get("description") or tree.text(separator="\n")
-        full_text = html_to_plain_text(raw_desc)
-        clean_desc, is_truncated = truncate_description(full_text)
+        content = ad_content(html_content, jp)
 
-        reqs, nice, req_conf = normalize_requirements(html_or_text=tree.text(separator="\n"))
-
-        salary: list[SalaryRange] | None = None
-        base_sal = jp.get("baseSalary")
-        if isinstance(base_sal, dict):
-            val_obj = base_sal.get("value")
-            cur = base_sal.get("currency", "PLN")
-            if isinstance(val_obj, dict):
-                min_v = val_obj.get("minValue") or val_obj.get("value")
-                max_v = val_obj.get("maxValue") or val_obj.get("value")
-                unit_str = str(val_obj.get("unitText", "Month")).lower()
-                period = SalaryPeriod.MONTH
-                if "hour" in unit_str:
-                    period = SalaryPeriod.HOUR
-                elif "year" in unit_str:
-                    period = SalaryPeriod.YEAR
-
-                salary = [
-                    SalaryRange(
-                        min=min_v,
-                        max=max_v,
-                        currency=cur,
-                        period=period,
-                        gross_net=SalaryGrossNet.UNKNOWN,
-                        contract=SalaryContract.UNKNOWN,
-                        raw=f"{min_v} - {max_v} {cur} / {unit_str}",
-                    )
-                ]
-            elif isinstance(val_obj, (int, float)):
-                salary = [
-                    SalaryRange(
-                        min=val_obj,
-                        max=val_obj,
-                        currency=cur,
-                        period=SalaryPeriod.MONTH,
-                        gross_net=SalaryGrossNet.UNKNOWN,
-                        contract=SalaryContract.UNKNOWN,
-                        raw=f"{val_obj} {cur} / month",
-                    )
-                ]
+        salary = extract_salary(html_content, jp)
 
         loc_type = jp.get("jobLocationType")
         emp_type = jp.get("employmentType")
-        work_modes, raw_wm = normalize_work_mode(loc_type or tree.text(separator="\n"))
+        work_modes, raw_wm = normalize_work_mode(loc_type or page_text(html_content))
 
         posted_at, date_conf = parse_date(jp.get("datePosted"))
         valid_until, _ = parse_date(jp.get("validThrough"))
@@ -128,15 +81,15 @@ class NoFluffJobsAdapter(BaseAdapter):
             title=title,
             company=company,
             location=location,
-            description=clean_desc,
-            description_truncated=is_truncated,
-            requirements=reqs,
-            requirements_confidence=req_conf,
-            nice_to_have=nice,
+            description=content.description,
+            description_truncated=content.truncated,
+            requirements=content.requirements,
+            requirements_confidence=content.confidence,
+            nice_to_have=content.nice_to_have,
             salary=salary,
             work_mode=work_modes,
             raw_work_mode=raw_wm,
-            contract_types=[str(emp_type)] if emp_type else [],
+            contract_types=contract_types(emp_type),
             posted_at=posted_at,
             valid_until=valid_until,
             date_confidence=date_conf,
@@ -166,20 +119,7 @@ class NoFluffJobsAdapter(BaseAdapter):
                 full = urljoin("https://nofluffjobs.com", href)
                 links.append(full)
 
-        uniq_links = list(dict.fromkeys(links))
-        limit = min(query.limit, 100)
-        target_links = uniq_links[:limit]
-
-        offers: list[JobOffer] = []
-        for link in target_links:
-            try:
-                offer = await self.fetch_detail(link)
-                if is_warsaw_location(offer.location, offer.work_mode, query.include_metro):
-                    offers.append(offer)
-            except Exception as e:
-                logger.debug("Failed fetching NFJ detail %s: %s", link, e)
-
-        return offers
+        return await self._fetch_details(links, query)
 
     async def fetch_detail(self, url: str) -> JobOffer:
         client = get_http_client()

@@ -79,7 +79,9 @@ async def search_jobs(
     """Search fresh, verified job offers in Warsaw or remote open to Poland.
 
     Use this tool when you need to find current job opportunities across multiple Polish
-    job boards (JustJoinIT, RocketJobs, NoFluffJobs, BulldogJob, TheProtocol, Pracuj.pl, etc.).
+    job boards (JustJoinIT, RocketJobs, NoFluffJobs, BulldogJob, TheProtocol, Pracuj.pl, etc.),
+    selected employers' career feeds ("companies") and international remote boards ("remote").
+    Internships, traineeships and graduate schemes carry student_programme=true.
 
     Args:
         keywords: Optional search query (e.g. "python", "devops", "data engineer").
@@ -181,8 +183,10 @@ async def search_jobs(
         jobs=paginated,
     )
 
-    # Cache for 30 minutes (1800s per Section 7.4)
-    store.set_cached(cache_key, result.model_dump_json(), ttl_seconds=1800.0, cache_type="listing")
+    # Cache for 30 minutes (1800s per Section 7.4), but only complete results: caching a
+    # timed-out or failed source would hide that board for the whole TTL.
+    if all(str(r.status) in ("ok", "disabled") for r in source_reports):
+        store.set_cached(cache_key, result.model_dump_json(), ttl_seconds=1800.0, cache_type="listing")
     return result
 
 
@@ -204,6 +208,11 @@ async def get_job_details(url: str) -> JobOffer:
         return JobOffer.model_validate_json(cached)
 
     adapter = registry.get_adapter_for_url(canon_url)
+    # Feed offers have no detail page to parse; the copy saved by the search is the full one.
+    if adapter is None or adapter.from_feed:
+        stored = store.get_job_by_canonical_link(canon_url)
+        if stored:
+            return stored
     if adapter:
         offer = await adapter.fetch_detail(canon_url)
     else:

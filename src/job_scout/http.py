@@ -1,10 +1,10 @@
 import asyncio
 import email.utils
 import logging
+import re
 import sys
 import time
 from urllib.parse import urlparse
-from urllib.robotparser import RobotFileParser
 
 import httpx
 
@@ -44,6 +44,35 @@ def setup_logging() -> None:
         sys.stderr.write(f"Failed to initialize file logger: {e}\n")
 
 
+class RobotsDisallowed(Exception):
+    pass
+
+
+def robots_allows(robots_txt: str, path: str) -> bool:
+    """RFC 9309 matching of the "*" groups: the longest rule wins and Allow wins a tie."""
+    rules: list[tuple[int, bool]] = []
+    agents: list[str] = []
+    in_rules = False
+    for line in robots_txt.splitlines():
+        field, separator, value = line.split("#", 1)[0].partition(":")
+        field, value = field.strip().lower(), value.strip()
+        if not separator:
+            continue
+        if field == "user-agent":
+            if in_rules:
+                agents, in_rules = [], False
+            agents.append(value)
+        elif field in ("allow", "disallow"):
+            in_rules = True
+            if "*" in agents and value:
+                pattern = re.escape(value).replace(r"\*", ".*")
+                if pattern.endswith(r"\$"):
+                    pattern = pattern[:-2] + "$"
+                if re.match(pattern, path):
+                    rules.append((len(value), field == "allow"))
+    return max(rules)[1] if rules else True
+
+
 class HostRateLimiter:
     def __init__(self, min_interval_seconds: float = 2.0, max_concurrent: int = 2) -> None:
         self.min_interval = min_interval_seconds
@@ -53,13 +82,18 @@ class HostRateLimiter:
 
     async def acquire(self) -> None:
         await self.semaphore.acquire()
-        async with self.lock:
-            now = time.monotonic()
-            elapsed = now - self.last_request_time
-            if elapsed < self.min_interval:
-                wait_time = self.min_interval - elapsed
-                await asyncio.sleep(wait_time)
-            self.last_request_time = time.monotonic()
+        try:
+            async with self.lock:
+                now = time.monotonic()
+                elapsed = now - self.last_request_time
+                if elapsed < self.min_interval:
+                    wait_time = self.min_interval - elapsed
+                    await asyncio.sleep(wait_time)
+                self.last_request_time = time.monotonic()
+        except asyncio.CancelledError:
+            # A detail fetch cancelled while waiting must not keep its slot.
+            self.semaphore.release()
+            raise
 
     def release(self) -> None:
         self.semaphore.release()
@@ -79,8 +113,7 @@ class HttpClient:
         self.min_interval_seconds = min_interval_seconds
         self.max_concurrent = max_concurrent
         self._limiters: dict[str, HostRateLimiter] = {}
-        self._robots_parsers: dict[str, RobotFileParser] = {}
-        self._robots_checked: set[str] = set()
+        self._robots: dict[str, asyncio.Future[str]] = {}
 
         headers = {
             "User-Agent": self.user_agent,
@@ -99,12 +132,14 @@ class HttpClient:
             timeout=httpx.Timeout(self.timeout),
             follow_redirects=True,
             headers=headers,
+            event_hooks={"request": [self._enforce_robots]},
         )
         self.client_h1 = httpx.AsyncClient(
             http2=False,
             timeout=httpx.Timeout(self.timeout),
             follow_redirects=True,
             headers=headers,
+            event_hooks={"request": [self._enforce_robots]},
         )
 
     def _get_limiter(self, host: str) -> HostRateLimiter:
@@ -115,37 +150,38 @@ class HttpClient:
             )
         return self._limiters[host]
 
-    async def check_robots(self, url: str) -> bool:
-        parsed = urlparse(url)
-        host = parsed.netloc.lower()
-        if host not in self._robots_checked:
-            self._robots_checked.add(host)
-            robots_url = f"{parsed.scheme}://{host}/robots.txt"
-            parser = RobotFileParser()
-            parser.set_url(robots_url)
-            active_client = (
-                self.client_h1 if host in self._h1_hosts else self.client
-            )
-            try:
-                # Use raw client directly without strict rate limits for robots
-                resp = await active_client.get(robots_url, timeout=10.0)
-                if resp.status_code == 200:
-                    parser.parse(resp.text.splitlines())
-                    self._robots_parsers[host] = parser
-                    logger.info("Fetched robots.txt for host %s", host)
-                else:
-                    self._robots_parsers[host] = parser
-            except Exception as e:
-                logger.warning("Failed to fetch robots.txt for %s: %s", host, e)
-                self._robots_parsers[host] = parser
+    async def _fetch_robots(self, scheme: str, host: str) -> str:
+        client = self.client_h1 if host in self._h1_hosts else self.client
+        # The extension exempts this request and its redirects from the robots hook.
+        resp = await client.get(
+            f"{scheme}://{host}/robots.txt", timeout=10.0, extensions={"robots_fetch": True}
+        )
+        return resp.text if resp.status_code == 200 else ""
 
-        cached_parser = self._robots_parsers.get(host)
-        if cached_parser is None:
-            return True
+    async def check_robots(self, url: str) -> bool:
+        """False only on an explicit disallow; an unreadable robots.txt allows."""
+        parsed = httpx.URL(url)
+        host = parsed.netloc.decode().lower()
+        task = self._robots.get(host)
+        if task is None:
+            task = self._robots[host] = asyncio.ensure_future(
+                self._fetch_robots(parsed.scheme, host)
+            )
         try:
-            return bool(cached_parser.can_fetch(self.user_agent, url))
-        except Exception:
+            text = await asyncio.shield(task)
+        except Exception as e:
+            logger.warning("Failed to fetch robots.txt for %s: %s", host, e)
+            self._robots.pop(host, None)
             return True
+        return robots_allows(text, parsed.raw_path.decode())
+
+    async def _enforce_robots(self, request: httpx.Request) -> None:
+        if request.extensions.get("robots_fetch"):
+            return
+        if not await self.check_robots(str(request.url)):
+            raise RobotsDisallowed(
+                f"robots.txt of {request.url.host} disallows {request.url.path}"
+            )
 
     async def request(
         self,
@@ -177,20 +213,6 @@ class HttpClient:
                     json=json_data,
                 )
 
-                if resp.status_code == 403 and active_client is self.client:
-                    logger.warning(
-                        "Received HTTP 403 over HTTP/2 for %s; retrying with HTTP/1.1",
-                        url,
-                    )
-                    self._h1_hosts.add(host)
-                    resp = await self.client_h1.request(
-                        method=method,
-                        url=url,
-                        headers=headers,
-                        params=params,
-                        json=json_data,
-                    )
-
                 if resp.status_code in (429, 503) and attempt < max_retries:
                     retry_after = resp.headers.get("Retry-After")
                     delay = base_backoff * (2**attempt)
@@ -218,7 +240,13 @@ class HttpClient:
                     continue
 
                 return resp
-            except (httpx.ConnectError, httpx.TimeoutException, httpx.NetworkError) as net_err:
+            # A cancelled HTTP/2 request can leave its connection unusable (ProtocolError).
+            except (
+                httpx.ConnectError,
+                httpx.TimeoutException,
+                httpx.NetworkError,
+                httpx.ProtocolError,
+            ) as net_err:
                 if attempt < max_retries:
                     delay = 2.0 * (attempt + 1)
                     logger.warning(

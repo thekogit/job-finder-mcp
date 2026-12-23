@@ -1,14 +1,19 @@
+import asyncio
 import logging
+import time
 from abc import ABC, abstractmethod
-from urllib.parse import urlparse
+from collections.abc import Callable
+from urllib.parse import unquote, urlparse
 
-from job_scout.http import get_http_client
+from job_scout.http import RobotsDisallowed, get_http_client
 from job_scout.models import (
     JobOffer,
     SearchQuery,
     ValidityResult,
     now_warsaw_iso,
 )
+from job_scout.normalize.location import is_warsaw_location
+from job_scout.normalize.relevance import title_score
 
 logger = logging.getLogger("job_scout.adapters.base")
 
@@ -27,10 +32,23 @@ COMMON_EXPIRY_MARKERS = [
 ]
 
 
+# Registry cancels a source after 45 s and discards everything it fetched.
+# Adapters that fetch detail pages one by one stop at this budget and return what they have.
+DETAIL_BUDGET_S = 38.0
+# Five listing pages take about 10 s at the host rate limit, leaving room for detail pages.
+KEYWORDLESS_PAGES = 5
+
+
 class BaseAdapter(ABC):
     id: str
     tier: int
     enabled_by_default: bool = True
+    robots_ok: bool = True
+    # False when the site cannot search by keyword, so results are checked after fetching.
+    keyword_search: bool = True
+    # True when offers come whole from a feed and have no detail page to parse.
+    from_feed: bool = False
+    partial_error: str | None = None
     expiry_markers: list[str] = COMMON_EXPIRY_MARKERS
 
     @abstractmethod
@@ -51,6 +69,54 @@ class BaseAdapter(ABC):
             last_checked_at=now_iso,
             is_valid=False,
         )
+
+    async def _fetch_details(
+        self, links: list[str], query: SearchQuery, started: float | None = None
+    ) -> list[JobOffer]:
+        """"started" is when the search began, if reading the listing took a part of the budget."""
+        offers: list[JobOffer] = []
+        deadline = (started or time.monotonic()) + DETAIL_BUDGET_S
+        links = list(dict.fromkeys(links))
+        keywords = query.keywords
+        if keywords:
+            # The budget covers few detail pages, so likely matches go first.
+            links.sort(key=lambda link: -title_score(keywords, unquote(urlparse(link).path)))
+        disallowed: RobotsDisallowed | None = None
+        for link in links[: min(query.limit, 100)]:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            try:
+                offer = await asyncio.wait_for(self.fetch_detail(link), remaining)
+            except TimeoutError:
+                break
+            except RobotsDisallowed as e:
+                disallowed = e
+                continue
+            except Exception as e:
+                logger.debug("%s: failed fetching detail %s: %s", self.id, link, e)
+                continue
+            if is_warsaw_location(offer.location, offer.work_mode, query.include_metro):
+                offers.append(offer)
+        if time.monotonic() >= deadline:
+            logger.info("%s: detail budget reached after %d offers", self.id, len(offers))
+        if disallowed and not offers:
+            raise disallowed
+        return offers
+
+    async def _listing_links(
+        self, first: str, page: str, keywords: str | None, links_in: Callable[[str], list[str]]
+    ) -> list[str]:
+        """For boards without keyword search: read more listing pages, so there is more to rank."""
+        client = get_http_client()
+        links: list[str] = []
+        for number in range(1, KEYWORDLESS_PAGES + 1 if keywords else 2):
+            resp = await client.get(first if number == 1 else page.format(number))
+            if resp.status_code != 200:
+                logger.warning("%s listing page %d returned %d", self.id, number, resp.status_code)
+                break
+            links += links_in(resp.text)
+        return links
 
     async def check_valid(self, url: str) -> ValidityResult:
         now_iso = now_warsaw_iso()
@@ -93,6 +159,11 @@ class BaseAdapter(ABC):
                 is_valid=True,
                 reason=None,
                 checked_at=now_iso,
+            )
+        except RobotsDisallowed as e:
+            # Unknown is not expired: dropping the offer would lose it.
+            return ValidityResult(
+                url=url, is_valid=True, reason=f"Not checked: {e}", checked_at=now_iso
             )
         except Exception as e:
             return ValidityResult(

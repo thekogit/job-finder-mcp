@@ -1,0 +1,32 @@
+{
+ "jobs": [
+  {
+   "guid": "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer-2233967012",
+   "title": "Senior React Full-stack Developer",
+   "companyName": "lemon.io",
+   "employmentType": "Full Time",
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "pubDate": 1797964730,
+   "locationRestrictions": [
+    "Poland"
+   ],
+   "minSalary": 60000,
+   "maxSalary": 72000,
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  },
+  {
+   "guid": "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer-2233967012-us",
+   "title": "Senior React Full-stack Developer",
+   "companyName": "lemon.io",
+   "employmentType": "Full Time",
+   "salaryPeriod": "annual",
+   "currency": "USD",
+   "pubDate": 1797964730,
+   "locationRestrictions": [
+    "United States"
+   ],
+   "description": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  }
+ ]
+}
