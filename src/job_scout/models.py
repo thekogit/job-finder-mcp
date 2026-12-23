@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from job_scout.normalize.relevance import is_student_programme
 from job_scout.normalize.text import is_verbatim_quote
 
 WARSAW_TZ = ZoneInfo("Europe/Warsaw")
@@ -119,6 +120,15 @@ class JobOffer(BaseModel):
     last_checked_at: str
     is_valid: bool = True
     also_on: list[str] = Field(default_factory=list)
+    student_programme: bool = False
+
+    @model_validator(mode="after")
+    def _flag_student_programme(self) -> "JobOffer":
+        self.student_programme = self.student_programme or is_student_programme(
+            self.title, self.description
+        )
+        return self
+
     seniority: Seniority | None = None
     seniority_evidence: Evidence | None = None
     seniority_confidence: Literal["quoted", "not_found"] = "not_found"

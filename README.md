@@ -16,13 +16,17 @@ Built per specification **JS-MCP-001 Rev: A**.
 | `nofluffjobs` | NoFluffJobs.com | 1 | Enabled | Always publishes structured salary |
 | `bulldogjob` | BulldogJob.pl | 1 | Enabled | IT job board, clean schema parsing |
 | `theprotocol` | TheProtocol.it | 1 | Enabled | IT platform (Grupa Pracuj), dual HTTP/1.1 transport |
-| `linkedin` | LinkedIn Jobs | 2 | Enabled | Public guest job search endpoint |
+| `linkedin` | LinkedIn Jobs | 2 | Disabled | Its robots.txt disallows the guest search and job pages |
 | `olx` | OLX.pl Praca | 2 | Enabled | Blue-collar and general jobs in Warsaw |
 | `pracapl` | Praca.pl | 2 | Enabled | General job board |
-| `solidjobs` | Solid.jobs | 2 | Enabled | High-precision tech jobs with transparent salaries |
+| `solidjobs` | Solid.jobs | 2 | Enabled | Public offer feed (newest 500), salary on every offer |
 | `aplikuj` | Aplikuj.pl | 2 | Enabled | General Polish job board |
+| `companies` | Employer career feeds | 1 | Enabled | Greenhouse, Lever, Ashby, Recruitee, Workable boards listed in `src/job_scout/companies.json` |
+| `remote` | Remote OK, We Work Remotely, Himalayas | 2 | Enabled | Remote jobs open to Poland or the EU; each offer links back and names its board |
 | `glassdoor` | Glassdoor | 3 | Disabled | Heavy Cloudflare challenge (clean fallback) |
 | `indeed` | Indeed PL | 3 | Disabled | Cloudflare challenge (clean fallback) |
+
+Every request is checked against the host's robots.txt. Boards without keyword search (`aplikuj`, `bulldogjob`, `solidjobs`, `companies`, `remote`) are filtered after fetching: every keyword word must occur in the title, requirements or description. Internships, traineeships and graduate schemes carry `student_programme: true`.
 
 ---
 
@@ -104,7 +108,7 @@ In `~/.gemini/config/mcp_config.json`:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\Users\\szpon\\CodeProjects\\side\\job-finder-mcp",
+        "C:\\path\\to\\job-finder-mcp",
         "run",
         "job-scout"
       ],
@@ -180,11 +184,11 @@ uv run python -m evals.skew.run --weekly --embedder gemma
 
 ## Results
 
-Every number below comes from a command run in this repository on 2026-11-08; the full outputs are linked.
+Every number below comes from a command run in this repository; the full outputs are linked. Salary reconciliation and structural skew were rerun on 2026-12-23. The grounding and semantic skew rows are from 2026-11-08, before the change to how ad text is extracted, and have not been rerun.
 
 | What | Result | Command | Output |
 |---|---|---|---|
-| Salary reconciliation: board-published bands (SolidJobs API, JSON-LD) extracted, equal to the board's numbers, internally consistent and round-tripping | **33/33** | `python -m evals.salary_reconciliation` | [salary_reconciliation.md](evals/results/salary_reconciliation.md) |
+| Salary reconciliation: board-published bands (SolidJobs feed, JSON-LD) extracted, equal to the board's numbers, internally consistent and round-tripping | **33/33** | `python -m evals.salary_reconciliation` | [salary_reconciliation.md](evals/results/salary_reconciliation.md) |
 | Grounded extraction with `beam:cloud` on 19 detail fixtures (PL/EN, plus one Ukrainian description): passed on first attempt / grounded within 2 retries / abstained | **17/19** / 19/19 / 0 | `python -m evals.grounding_eval` | [grounding.md](evals/results/grounding.md) |
 | Kept quotes re-checked as verbatim substrings | 22/22 | (same) | (same) |
 | Structural skew: synthetic mutations (renamed key, list → dict, casing) detected; alerts on unmutated fixtures | **36/36**; 0 | `python -m evals.skew.run --fixtures --embedder gemma` | [example-fixtures.md](reports/skew/example-fixtures.md) |
@@ -192,9 +196,9 @@ Every number below comes from a command run in this repository on 2026-11-08; th
 
 Read with care:
 
-- Salary: no fixture states gross or net, so the UoP-gross and B2B-net bases were never exercised on real data.
+- Salary: gross/net and contract type are read from the page but not checked against a second source. NoFluffJobs publishes only the top of the range as structured data, so its lower end is unchecked too.
 - Ukrainian: one listing so far (`tests/fixtures/pracuj/detail_4.html`). Its stored description is a company introduction that states neither seniority nor work mode, and the model returned null for both. That is a correct abstention, but it is not yet evidence that Ukrainian quotes are extracted well.
 - Grounding: these are pass rates against the substring rule, not accuracy. There are no human labels; the 9/9 seniority agreement with the title rule is agreement, not correctness.
 - Semantic skew: the thresholds were picked from the same sweep (in-sample) and the topics are synthetic. EmbeddingGemma needs its vectors centred on the baseline mean: raw cosines are anisotropic (random fixture pairs average about 0.84), and uncentred it flagged nothing.
-- First live run (`python -m evals.skew.run --weekly --embedder gemma --limit 3`, 2026-11-08, 11 enabled boards, about 2 minutes). Structural: JSON-LD `employmentType` changed from a string to a list on justjoin and rocketjobs, which the adapters turn into a malformed `contract_types` entry (a real bug the monitor surfaced, not yet fixed). Some optional-looking fields are gone on bulldogjob, theprotocol and solidjobs; no adapter reads them. `link_drop` alerts on linkedin and olx are unconfirmed: that run fingerprinted non-2xx responses too, which has since been fixed. Semantic: 3 clusters flagged as new against the fixture baseline (SAP CO cost planning, MLOps/MLflow, and "LinkedIn" page chrome, now filtered as noise).
+- First live run (`python -m evals.skew.run --weekly --embedder gemma --limit 3`, 2026-11-08, 11 enabled boards, about 2 minutes). Structural: JSON-LD `employmentType` changed from a string to a list on justjoin and rocketjobs, which the adapters turn into a malformed `contract_types` entry (a real bug the monitor surfaced, since fixed). Some optional-looking fields are gone on bulldogjob, theprotocol and solidjobs; no adapter reads them. `link_drop` alerts on linkedin and olx are unconfirmed: that run fingerprinted non-2xx responses too, which has since been fixed. Semantic: 3 clusters flagged as new against the fixture baseline (SAP CO cost planning, MLOps/MLflow, and "LinkedIn" page chrome, now filtered as noise).
 - Eval judge (κ, precision, recall): *pending*; needs human labels.

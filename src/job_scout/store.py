@@ -4,11 +4,13 @@ import logging
 import re
 import sqlite3
 import time
-import unicodedata
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from pydantic import ValidationError
+
 from job_scout.models import JobOffer, now_warsaw_iso
+from job_scout.normalize.relevance import remove_diacritics
 
 logger = logging.getLogger("job_scout.store")
 
@@ -45,12 +47,6 @@ def canonicalize_url(url: str) -> str:
 
 def compute_job_id(canonical_url: str) -> str:
     return hashlib.sha1(canonical_url.encode("utf-8")).hexdigest()
-
-
-def remove_diacritics(text: str) -> str:
-    cleaned = text.replace("ł", "l").replace("Ł", "L")
-    normalized = unicodedata.normalize("NFKD", cleaned)
-    return "".join(c for c in normalized if not unicodedata.combining(c))
 
 
 def normalize_for_dedup(text: str | None) -> str:
@@ -147,7 +143,11 @@ class JobStore:
             row = cursor.fetchone()
             if row:
                 data = json.loads(row["data_json"])
-                return JobOffer.model_validate(data)
+                try:
+                    return JobOffer.model_validate(data)
+                except ValidationError:
+                    # Saved before salary bands were validated: keep the offer, drop the band.
+                    return JobOffer.model_validate({**data, "salary": None})
             return None
 
     def save_or_update_job(self, offer: JobOffer) -> JobOffer:

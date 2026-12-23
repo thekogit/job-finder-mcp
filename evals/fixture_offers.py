@@ -43,12 +43,11 @@ def fixture_offers(fixtures_dir: Path = FIXTURES_DIR) -> list[tuple[str, JobOffe
 
 
 def solidjobs_offers(fixtures_dir: Path = FIXTURES_DIR) -> list[tuple[dict[str, Any], JobOffer]]:
-    """(raw API offer, parsed offer) for every offer in the recorded SolidJobs JSON listing."""
-    from job_scout.adapters.solidjobs import SolidJobsAdapter
+    """(raw feed offer, parsed offer) for every offer in the recorded SolidJobs feed."""
+    from job_scout.adapters.solidjobs import parse_feed
 
-    adapter = SolidJobsAdapter()
-    data = json.loads((fixtures_dir / "solidjobs" / "listing_1.json").read_text(encoding="utf-8"))
-    return [(raw, adapter._parse_offer_dict(raw)) for raw in data.get("offers", [])]
+    data = json.loads((fixtures_dir / "solidjobs" / "feed.json").read_text(encoding="utf-8"))
+    return list(zip(data["jobs"], parse_feed(data), strict=True))
 
 
 _CODE_NOISE = re.compile(r"[{};<>=]|\(function|catch\(|--[a-z]")

@@ -1,7 +1,7 @@
 import re
 
 from job_scout.models import WorkMode
-from job_scout.store import remove_diacritics
+from job_scout.normalize.relevance import remove_diacritics
 
 WARSAW_NAMES = {"warszawa", "warsaw"}
 
@@ -129,3 +129,19 @@ def is_warsaw_location(
             return True
 
     return False
+
+
+def open_to_poland(location: str, remote: bool) -> bool:
+    """For global feeds: a Warsaw job, or a remote one that names Poland or a region holding it."""
+    norm = remove_diacritics(location.lower())
+    if re.search(r"\b(warsaw|warszawa)\b", norm):
+        return True
+    if not remote and "remote" not in norm:
+        return False
+    # A bare "Remote" from a global employer usually means their home country, so it is dropped.
+    return bool(
+        re.search(
+            r"\b(poland|polska|pl|europe|european union|eu|emea|eea|cee|worldwide|anywhere|global)\b",
+            norm,
+        )
+    )

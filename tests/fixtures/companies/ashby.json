@@ -1,0 +1,33 @@
+{
+ "jobs": [
+  {
+   "jobUrl": "https://jobs.ashbyhq.com/docplanner/a11d2a29-3864-4edb-8b56-3c4900554a03",
+   "title": "Freelance - Data Annotation Specialist All Languages (100% Remote within Europe)",
+   "publishedAt": "2026-08-04T12:23:12.551+00:00",
+   "location": "Barcelona",
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "employmentType": "FullTime",
+   "secondaryLocations": [
+    {
+     "location": "Amsterdam"
+    },
+    {
+     "location": "Warsaw"
+    }
+   ],
+   "compensation": {
+    "summaryComponents": [
+     {
+      "compensationType": "Salary",
+      "interval": "1 MONTH",
+      "currencyCode": "PLN",
+      "minValue": 18000,
+      "maxValue": 22000
+     }
+    ]
+   },
+   "descriptionHtml": "<p>Build automation for business analysts.</p><h3>Requirements</h3><ul><li>SQL</li><li>English B2</li></ul><p>Salary: 20 000 - 25 000 PLN gross per month on B2B.</p>"
+  }
+ ]
+}

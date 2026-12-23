@@ -204,6 +204,11 @@
           "title": "Also On",
           "type": "array"
         },
+        "student_programme": {
+          "default": false,
+          "title": "Student Programme",
+          "type": "boolean"
+        },
         "seniority": {
           "anyOf": [
             {

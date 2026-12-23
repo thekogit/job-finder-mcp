@@ -4,15 +4,12 @@ from urllib.parse import urljoin
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from job_scout.adapters.base import BaseAdapter
+from job_scout.extract.ad import ad_content, extract_salary, page_text
 from job_scout.extract.jsonld import extract_job_posting_jsonld
 from job_scout.http import get_http_client
 from job_scout.models import JobOffer, SearchQuery, now_warsaw_iso
 from job_scout.normalize.dates import parse_date
 from job_scout.normalize.employment import normalize_employment_types
-from job_scout.normalize.location import is_warsaw_location
-from job_scout.normalize.requirements import normalize_requirements
-from job_scout.normalize.salary import parse_salary
-from job_scout.normalize.text import html_to_plain_text, truncate_description
 from job_scout.normalize.work_mode import normalize_work_mode
 from job_scout.store import canonicalize_url, compute_job_id
 
@@ -22,7 +19,9 @@ logger = logging.getLogger("job_scout.adapters.linkedin")
 class LinkedInAdapter(BaseAdapter):
     id = "linkedin"
     tier = 2
-    enabled_by_default = True
+    # robots.txt of linkedin.com disallows both the guest search and the job pages.
+    enabled_by_default = False
+    robots_ok = False
     expiry_markers = [
         "no longer accepting applications",
         "this job is no longer available",
@@ -56,27 +55,13 @@ class LinkedInAdapter(BaseAdapter):
             if isinstance(addr, dict):
                 location = addr.get("addressLocality") or addr.get("streetAddress") or "Warszawa"
 
-        raw_desc = jp.get("description") or tree.text(separator="\n")
-        full_text = html_to_plain_text(raw_desc)
-        clean_desc, is_truncated = truncate_description(full_text)
+        content = ad_content(html_content, jp, linkedin=True)
 
-        reqs, nice, req_conf = normalize_requirements(html_or_text=tree.text(separator="\n"))
-
-        salary = None
-        base_sal = jp.get("baseSalary")
-        if isinstance(base_sal, dict):
-            val_obj = base_sal.get("value")
-            cur = base_sal.get("currency", "PLN")
-            if isinstance(val_obj, dict):
-                min_v = val_obj.get("minValue") or val_obj.get("value")
-                max_v = val_obj.get("maxValue") or val_obj.get("value")
-                unit = val_obj.get("unitText", "MONTH")
-                raw_s = f"{min_v} - {max_v} {cur} / {unit}"
-                salary = parse_salary(raw_s)
+        salary = extract_salary(html_content, jp)
 
         loc_type = jp.get("jobLocationType")
         emp_type = jp.get("employmentType")
-        work_modes, raw_wm = normalize_work_mode(loc_type or tree.text(separator="\n"))
+        work_modes, raw_wm = normalize_work_mode(loc_type or page_text(html_content))
 
         posted_at, date_conf = parse_date(jp.get("datePosted"))
         valid_until, _ = parse_date(jp.get("validThrough"))
@@ -88,11 +73,11 @@ class LinkedInAdapter(BaseAdapter):
             title=title,
             company=company,
             location=location,
-            description=clean_desc,
-            description_truncated=is_truncated,
-            requirements=reqs,
-            requirements_confidence=req_conf,
-            nice_to_have=nice,
+            description=content.description,
+            description_truncated=content.truncated,
+            requirements=content.requirements,
+            requirements_confidence=content.confidence,
+            nice_to_have=content.nice_to_have,
             salary=salary,
             work_mode=work_modes,
             raw_work_mode=raw_wm,
@@ -130,20 +115,7 @@ class LinkedInAdapter(BaseAdapter):
                 clean = full.split("?")[0]
                 links.append(clean)
 
-        uniq_links = list(dict.fromkeys(links))
-        limit = min(query.limit, 50)
-        target_links = uniq_links[:limit]
-
-        offers: list[JobOffer] = []
-        for link in target_links:
-            try:
-                offer = await self.fetch_detail(link)
-                if is_warsaw_location(offer.location, offer.work_mode, query.include_metro):
-                    offers.append(offer)
-            except Exception as e:
-                logger.debug("Failed fetching LinkedIn detail %s: %s", link, e)
-
-        return offers
+        return await self._fetch_details(links, query)
 
     async def fetch_detail(self, url: str) -> JobOffer:
         client = get_http_client()

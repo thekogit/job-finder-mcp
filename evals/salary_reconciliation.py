@@ -2,11 +2,12 @@
 
     python -m evals.salary_reconciliation
 
-For every salary band a board publishes as structured data in the fixtures (SolidJobs API
-``salaryRange``; JSON-LD ``baseSalary`` on detail pages) this checks:
+For every salary band a board publishes as structured data in the fixtures (SolidJobs feed
+``salary``; JSON-LD ``baseSalary`` on detail pages) this checks:
 
 1. extracted: the adapter produced a valid ``SalaryRange`` for it (not dropped);
-2. matches board: the band's min/max equal the board's own numbers;
+2. matches board: the band's min/max equal the board's own numbers. NoFluffJobs puts one number
+   in JSON-LD, the top of the range its page shows, so there only the max is compared;
 3. consistent: ``NormalizedSalary`` validates (hourly x 168 = monthly, monthly x 12 = annual);
 4. round trip: the monthly band converted back to the board's period equals the board's
    numbers within 0.01.
@@ -73,7 +74,7 @@ def _check(origin: str, offer: JobOffer, board_min: Any, board_max: Any, period:
     checks["matches_board"] = (
         band.period == period
         and band.currency == currency
-        and (None if band.min is None else float(band.min)) == bmin
+        and (bmin is None or band.min == bmin)
         and (None if band.max is None else float(band.max)) == bmax
     )
     try:
@@ -86,23 +87,23 @@ def _check(origin: str, offer: JobOffer, board_min: Any, board_max: Any, period:
     back_max = None if norm.monthly.max is None else from_monthly(norm.monthly.max, period)
     checks["round_trip"] = all(
         (a is None and b is None) or (a is not None and b is not None and abs(a - b) <= ROUND_TRIP_TOLERANCE)
-        for a, b in ((back_min, bmin), (back_max, bmax))
+        for a, b in ((back_min, band.min if bmin is None else bmin), (back_max, bmax))
     )
     return row
 
 
 def collect() -> list[Row]:
     rows: list[Row] = []
-    for raw, offer in solidjobs_offers(FIXTURES_DIR):
-        sr = raw.get("salaryRange")
+    for number, (raw, offer) in enumerate(solidjobs_offers(FIXTURES_DIR)):
+        sr = raw.get("salary")
         if isinstance(sr, dict):
             rows.append(
                 _check(
-                    f"solidjobs/listing_1.json#{raw.get('id')}",
+                    f"solidjobs/feed.json#{number}",
                     offer,
-                    sr.get("lowerBound"),
-                    sr.get("upperBound"),
-                    _period(str(sr.get("salaryPeriod") or "month")),
+                    sr.get("from"),
+                    sr.get("to"),
+                    _period(str(sr.get("period") or "month")),
                     str(sr.get("currency") or "PLN"),
                 )
             )
@@ -117,7 +118,7 @@ def collect() -> list[Row]:
             _check(
                 origin,
                 offer,
-                value.get("minValue") or value.get("value"),
+                value.get("minValue"),
                 value.get("maxValue") or value.get("value"),
                 _period(str(value.get("unitText") or "month")),
                 str(base.get("currency") or "PLN"),
@@ -142,8 +143,8 @@ def main() -> int:
         "- Contract types as extracted: " + ", ".join(f"{k} {v}" for k, v in sorted(contracts.items())),
         "",
         "Scope: this checks the arithmetic and the extraction against the board's own numbers.",
-        "It does not check gross/net: no fixture band states it, so `uop_gross` and `b2b_net`",
-        "comparison bases are unavailable for every band here (see README, salary filter).",
+        "It does not check gross/net or the contract type. A missing board min means the board gives",
+        "only the top of the range as structured data; the min is then read from the page, unchecked.",
         "",
         "| Origin | Board min | Board max | Period | Cur | Contract | Reconciled | Note |",
         "|---|---|---|---|---|---|---|---|",
